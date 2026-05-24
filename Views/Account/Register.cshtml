@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Registracija";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Napravi nalog</h1>
+        <p>Kreiraj nalog i počni sa organizacijom zadataka.</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="auth-error">@ViewBag.Error</div>
+        }
+
+        <form method="post">
+            <input type="email" name="email" placeholder="Email" required />
+            <input type="password" name="password" placeholder="Lozinka" required />
+
+            <button type="submit">Registruj se</button>
+        </form>
+
+        <span>
+            Već imaš nalog?
+            <a asp-controller="Account" asp-action="Login">Uloguj se</a>
+        </span>
+    </div>
+</div>

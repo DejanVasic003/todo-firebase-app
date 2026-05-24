@@ -1,0 +1,194 @@
+﻿@model List<TodoFirebaseApp.Models.TodoItem>
+
+@{
+    ViewData["Title"] = "To-Do aplikacija";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="toast-message">
+        @TempData["Message"]
+    </div>
+}
+
+<div class="todo-page">
+    <div class="todo-card">
+
+        <div class="todo-header">
+            <div>
+                <h1>Moja To-Do aplikacija</h1>
+                <p>Planiraj zadatke, rokove i prioritete na jednom mestu.</p>
+            </div>
+        </div>
+
+        <div class="progress-box">
+            <div class="progress-top">
+                <span>Napredak</span>
+                <strong>@ViewBag.Progress%</strong>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" style="width:@ViewBag.Progress%"></div>
+            </div>
+        </div>
+        <div class="stats" id="statistika">
+            <div><strong>@ViewBag.Total</strong><span>Ukupno</span></div>
+            <div><strong>@ViewBag.Active</strong><span>Aktivno</span></div>
+            <div><strong>@ViewBag.Done</strong><span>Završeno</span></div>
+        </div>
+
+        <form asp-action="Add" method="post" class="todo-form">
+            <input type="text" name="title" placeholder="Unesi novi zadatak..." required />
+
+            <select name="priority">
+                <option value="Nizak">Nizak</option>
+                <option value="Normal" selected>Normal</option>
+                <option value="Visok">Visok</option>
+            </select>
+
+            <select name="category">
+                <option value="Škola">Škola</option>
+                <option value="Posao">Posao</option>
+                <option value="Privatno" selected>Privatno</option>
+            </select>
+
+            <input type="date" name="dueDate" />
+
+            <button type="submit">Dodaj</button>
+        </form>
+
+        <form asp-action="Index" method="get" class="tools">
+            <input type="text" name="search" value="@ViewBag.Search" placeholder="Pretraži zadatke..." />
+
+            <select name="sort">
+                <option value="newest" selected="@(ViewBag.Sort == "newest")">Najnovije</option>
+                <option value="priority" selected="@(ViewBag.Sort == "priority")">Prioritet</option>
+                <option value="due" selected="@(ViewBag.Sort == "due")">Rok</option>
+            </select>
+
+            <input type="hidden" name="filter" value="@ViewBag.Filter" />
+
+            <button type="submit">Primeni</button>
+        </form>
+
+        <div class="filters">
+            <a asp-action="Index" asp-route-filter="all" asp-route-search="@ViewBag.Search" asp-route-sort="@ViewBag.Sort" class="@(ViewBag.Filter == "all" ? "active" : "")">Svi</a>
+            <a asp-action="Index" asp-route-filter="active" asp-route-search="@ViewBag.Search" asp-route-sort="@ViewBag.Sort" class="@(ViewBag.Filter == "active" ? "active" : "")">Aktivni</a>
+            <a asp-action="Index" asp-route-filter="done" asp-route-search="@ViewBag.Search" asp-route-sort="@ViewBag.Sort" class="@(ViewBag.Filter == "done" ? "active" : "")">Završeni</a>
+        </div>
+        <div class="todo-list" id="zadaci">
+            @if (!Model.Any())
+            {
+                <div class="empty">Nema zadataka za prikaz.</div>
+            }
+
+            @foreach (var todo in Model)
+            {
+                var dueClass = "";
+                var dueText = "";
+
+                if (!string.IsNullOrWhiteSpace(todo.DueDate) && DateTime.TryParse(todo.DueDate, out var due))
+                {
+                    if (due.Date < DateTime.Today && !todo.IsDone)
+                    {
+                        dueClass = "late";
+                        dueText = "Kasni";
+                    }
+                    else if (due.Date == DateTime.Today)
+                    {
+                        dueClass = "today";
+                        dueText = "Danas";
+                    }
+                    else
+                    {
+                        dueClass = "soon";
+                        dueText = "Rok";
+                    }
+                }
+
+                <div class="todo-item @(todo.IsDone ? "done" : "")">
+                    <div class="todo-main">
+                        <h3>@todo.Title</h3>
+
+                        <div class="todo-meta">
+                            <span class="priority @todo.Priority.ToLower()">@todo.Priority</span>
+                            <span class="category">@todo.Category</span>
+
+                            @if (!string.IsNullOrWhiteSpace(todo.DueDate))
+                            {
+                                <span class="due @dueClass">@dueText: @todo.DueDate</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="todo-actions">
+                        <form asp-action="Toggle" method="post">
+                            <input type="hidden" name="id" value="@todo.Id" />
+                            <button class="finish" type="submit">
+                                @(todo.IsDone ? "Vrati" : "Gotovo")
+                            </button>
+                        </form>
+
+                        <button class="edit" type="button" onclick="openEdit('@todo.Id', '@todo.Title', '@todo.Priority', '@todo.Category', '@todo.DueDate')">
+                            Izmeni
+                        </button>
+
+                        <form asp-action="Delete" method="post" onsubmit="return confirm('Da li sigurno želiš da obrišeš ovaj zadatak?')">
+                            <input type="hidden" name="id" value="@todo.Id" />
+                            <button class="delete" type="submit">Obriši</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div id="editModal" class="modal-bg">
+    <div class="modal-card">
+        <h2>Izmeni zadatak</h2>
+
+        <form asp-action="Update" method="post">
+            <input type="hidden" name="id" id="editId" />
+
+            <label>Naziv</label>
+            <input type="text" name="title" id="editTitle" required />
+
+            <label>Prioritet</label>
+            <select name="priority" id="editPriority">
+                <option value="Nizak">Nizak</option>
+                <option value="Normal">Normal</option>
+                <option value="Visok">Visok</option>
+            </select>
+
+            <label>Kategorija</label>
+            <select name="category" id="editCategory">
+                <option value="Škola">Škola</option>
+                <option value="Posao">Posao</option>
+                <option value="Privatno">Privatno</option>
+            </select>
+
+            <label>Rok</label>
+            <input type="date" name="dueDate" id="editDueDate" />
+
+            <div class="modal-actions">
+                <button type="button" onclick="closeEdit()" class="cancel">Otkaži</button>
+                <button type="submit" class="save">Sačuvaj</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openEdit(id, title, priority, category, dueDate) {
+        document.getElementById("editId").value = id;
+        document.getElementById("editTitle").value = title;
+        document.getElementById("editPriority").value = priority;
+        document.getElementById("editCategory").value = category;
+        document.getElementById("editDueDate").value = dueDate;
+        document.getElementById("editModal").style.display = "flex";
+    }
+
+    function closeEdit() {
+        document.getElementById("editModal").style.display = "none";
+    }
+</script>

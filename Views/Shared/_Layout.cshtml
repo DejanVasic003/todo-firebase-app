@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - TodoApp</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+    <header class="custom-navbar">
+
+        <div class="nav-left">
+            <div class="logo-circle">
+                ✓
+            </div>
+
+            <span class="logo-text">
+                TodoApp
+            </span>
+        </div>
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+{
+        <div class="nav-center">
+
+            <a href="/" class="nav-link-custom active">
+                Početna
+            </a>
+
+            <a href="#zadaci" class="nav-link-custom">
+                Zadaci
+            </a>
+
+            <a href="#statistika" class="nav-link-custom">
+                Statistika
+            </a>
+
+        </div>
+}
+else
+{
+    <div class="nav-center"></div>
+}
+
+       <div class="nav-right">
+    @if (User.Identity != null && User.Identity.IsAuthenticated)
+    {
+        <a asp-controller="Account" asp-action="Logout" class="logout-btn">
+            Logout
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Account" asp-action="Login" class="login-nav-btn">
+            Login
+        </a>
+
+        <a asp-controller="Account" asp-action="Register" class="register-nav-btn">
+            Registracija
+        </a>
+    }
+</div>
+
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="custom-footer">
+
+        <div>
+            © 2026 TodoApp
+        </div>
+
+        <div class="footer-center">
+            ASP.NET Core • Firebase • Azure
+        </div>
+
+        <div>
+            Napravljeno sa ❤️
+        </div>
+
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

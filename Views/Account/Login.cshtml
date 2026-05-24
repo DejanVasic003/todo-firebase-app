@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="auth-page">
+    <div class="auth-card">
+        <h1>Dobrodošao nazad</h1>
+        <p>Uloguj se da vidiš svoje zadatke.</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="auth-error">@ViewBag.Error</div>
+        }
+        @if (TempData["Success"] != null)
+{
+    <div class="auth-success">@TempData["Success"]</div>
+}
+
+        <form method="post">
+            <input type="email" name="email" placeholder="Email" required />
+            <input type="password" name="password" placeholder="Lozinka" required />
+
+            <button type="submit">Uloguj se</button>
+        </form>
+
+        <span>
+            Nemaš nalog?
+            <a asp-controller="Account" asp-action="Register">Registruj se</a>
+        </span>
+    </div>
+</div>
